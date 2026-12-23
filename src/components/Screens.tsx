@@ -50,15 +50,22 @@ export default function Screens() {
         role="tabpanel"
         id={`panel-${current.id}`}
         aria-labelledby={`tab-${current.id}`}
-        className="overflow-hidden rounded-xl border border-edge bg-panel shadow-[0_30px_80px_-30px_rgba(198,242,78,0.18)]"
+        className="glow-card tilt overflow-hidden rounded-xl border border-edge bg-panel"
       >
+        <div aria-hidden="true" className="flex items-center gap-2 border-b border-edge px-4 py-2.5">
+          <span className="h-2.5 w-2.5 rounded-full bg-edge" />
+          <span className="h-2.5 w-2.5 rounded-full bg-edge" />
+          <span className="h-2.5 w-2.5 rounded-full bg-volt" />
+          <span className="ml-2 font-mono text-xs text-dim">{current.label}</span>
+        </div>
         <Image
+          key={current.id}
           src={current.src}
           alt={current.alt}
           width={1600}
           height={900}
           priority
-          className="h-auto w-full"
+          className="screen-in h-auto w-full"
         />
       </div>
       <p className="mt-4 max-w-[44rem] text-[0.95rem] text-dim">{current.caption}</p>

@@ -1,4 +1,6 @@
 import Hero from "@/components/Hero";
+import Marquee from "@/components/Marquee";
+import Effects from "@/components/Effects";
 import Developers from "@/components/Developers";
 import Environments from "@/components/Environments";
 import Specs from "@/components/Specs";
@@ -24,12 +26,14 @@ export default function Home() {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <Hero />
+      <Marquee />
       <Developers />
       <Environments />
       <Specs />
       <Build />
       <Status />
       <Docs />
+      <Effects />
     </>
   );
 }

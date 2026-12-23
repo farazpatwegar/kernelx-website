@@ -18,8 +18,13 @@ export default function Environments() {
         />
       </div>
       <ul className="mt-12 grid gap-px overflow-hidden rounded-xl border border-edge bg-edge sm:grid-cols-2 lg:grid-cols-4">
-        {environments.map((e) => (
-          <li key={e.id} className="flex items-center gap-4 bg-panel p-5">
+        {environments.map((e, i) => (
+          <li
+            key={e.id}
+            data-reveal
+            style={{ "--d": `${(i % 4) * 70}ms` } as React.CSSProperties}
+            className="spot env flex items-center gap-4 bg-panel p-5"
+          >
             <Image src={`/env/kernelx-env-${e.id}.svg`} alt="" width={36} height={36} className="shrink-0" />
             <div className="min-w-0">
               <p className="font-medium">{e.name}</p>

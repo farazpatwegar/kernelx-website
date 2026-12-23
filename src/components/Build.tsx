@@ -40,10 +40,10 @@ export default function Build() {
     >
       <ol className="max-w-[46rem] space-y-10">
         {steps.map((s, i) => (
-          <li key={s.title} className="grid min-w-0 gap-4 sm:grid-cols-[2.5rem_minmax(0,1fr)] sm:gap-6">
+          <li key={s.title} data-reveal className="step grid min-w-0 gap-4 sm:grid-cols-[2.5rem_minmax(0,1fr)] sm:gap-6">
             <span
               aria-hidden="true"
-              className="flex h-9 w-9 items-center justify-center rounded-full border border-volt font-mono text-sm font-bold text-volt"
+              className="flex h-9 w-9 items-center justify-center rounded-full border border-volt bg-panel font-mono text-sm font-bold text-volt"
             >
               {i + 1}
             </span>

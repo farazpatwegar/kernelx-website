@@ -23,7 +23,7 @@ export default function Status() {
       intro={`KernelX OS ${site.version} is a release candidate, not a verified stable release. Static validation is not proof that the image boots or installs.`}
     >
       <div className="grid gap-px overflow-hidden rounded-xl border border-edge bg-edge md:grid-cols-2">
-        <div className="bg-panel p-7">
+        <div data-reveal className="spot bg-panel p-7">
           <h3 className="text-lg font-semibold">In place</h3>
           <ul className="mt-4 space-y-3 text-dim">
             {done.map((d) => (
@@ -34,7 +34,7 @@ export default function Status() {
             ))}
           </ul>
         </div>
-        <div className="bg-panel p-7">
+        <div data-reveal className="spot bg-panel p-7">
           <h3 className="text-lg font-semibold">Still to verify</h3>
           <ul className="mt-4 space-y-3 text-dim">
             {pending.map((d) => (

@@ -34,7 +34,7 @@ export default function Developers() {
       <div className="grid gap-12 lg:grid-cols-[1.4fr_1fr]">
         <ul className="divide-y divide-edge border-y border-edge">
           {features.map((f) => (
-            <li key={f.title} className="grid gap-3 py-6 sm:grid-cols-[1fr_auto] sm:items-start sm:gap-8">
+            <li key={f.title} data-reveal className="spot grid sm:px-4 gap-3 py-6 sm:grid-cols-[1fr_auto] sm:items-start sm:gap-8">
               <div>
                 <h3 className="font-mono text-lg font-bold">{f.title}</h3>
                 <p className="mt-2 max-w-[34rem] text-dim">{f.text}</p>
@@ -49,7 +49,7 @@ export default function Developers() {
           <h3 className="text-xl font-semibold">Keyboard shortcuts</h3>
           <dl className="mt-5 divide-y divide-edge border-y border-edge">
             {shortcuts.map((s) => (
-              <div key={s.keys} className="flex items-center justify-between gap-4 py-3">
+              <div key={s.keys} data-reveal className="spot px-2 flex items-center justify-between gap-4 py-3">
                 <dt className="text-dim">{s.action}</dt>
                 <dd>
                   <span className="kbd">{s.keys}</span>
