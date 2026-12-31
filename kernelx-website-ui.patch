@@ -1,0 +1,218 @@
+From 0bcd3ac16e86bc6c7115cee62f063679ea0fcfae Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 31 Dec 2026 11:27:25 +0000
+Subject: [PATCH] Add futuristic animation layer
+
+---
+ src/app/fx.css        |  57 ++++++++++++++++++++++++
+ src/app/layout.tsx    |   1 +
+ src/app/page.tsx      |   2 +
+ src/components/Fx.tsx | 101 ++++++++++++++++++++++++++++++++++++++++++
+ 4 files changed, 161 insertions(+)
+ create mode 100644 src/app/fx.css
+ create mode 100644 src/components/Fx.tsx
+
+diff --git a/src/app/fx.css b/src/app/fx.css
+new file mode 100644
+index 0000000..5cba51e
+--- /dev/null
++++ b/src/app/fx.css
+@@ -0,0 +1,57 @@
++/* Futuristic layer. Remove this file's import and <Fx /> to undo it. */
++.fx-progress {
++  position: fixed;
++  inset: 0 0 auto;
++  height: 3px;
++  z-index: 60;
++  transform-origin: left;
++  background: linear-gradient(90deg, #c6f24e, #4ea0f2);
++  box-shadow: 0 0 12px #c6f24e;
++}
++.fx-net { position: absolute; inset: 0; width: 100%; height: 100%; }
++
++.shine {
++  background-image: linear-gradient(100deg, #c6f24e 20%, #4ea0f2 50%, #c6f24e 80%);
++}
++
++/* Light beam orbiting the screenshot */
++@property --beam { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
++.glow-card {
++  border: 1px solid transparent;
++  background:
++    linear-gradient(theme('colors.panel'), theme('colors.panel')) padding-box,
++    conic-gradient(from var(--beam), theme('colors.edge') 70%, #c6f24e 85%, #4ea0f2 92%, theme('colors.edge')) border-box;
++  animation: beam 5s linear infinite;
++}
++@keyframes beam { to { --beam: 360deg; } }
++
++.spot { transition: transform 0.2s ease-out, opacity 0.7s ease, translate 0.7s ease; }
++
++/* Sheen across buttons */
++.btn { position: relative; overflow: hidden; }
++.btn::after {
++  content: "";
++  position: absolute;
++  inset: 0;
++  translate: -120% 0;
++  background: linear-gradient(110deg, transparent 35%, rgba(255,255,255,0.5) 50%, transparent 65%);
++  transition: translate 0.6s ease;
++}
++.btn:hover::after { translate: 120% 0; }
++.btn-volt:hover { box-shadow: 0 0 28px rgba(198, 242, 78, 0.55); }
++
++/* Focus-in blur on reveal, glowing section accent */
++.js [data-reveal]:not(.spot) {
++  filter: blur(8px);
++  transition: opacity 0.7s ease var(--d, 0ms), filter 0.7s ease var(--d, 0ms),
++    translate 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) var(--d, 0ms), scale 0.8s ease 0.2s;
++}
++.js [data-reveal][data-seen]:not(.spot) { filter: none; }
++.title-bar { box-shadow: 0 0 16px #c6f24e; }
++
++@media (prefers-reduced-motion: reduce) {
++  .js [data-reveal]:not(.spot) { filter: none; }
++}
++@media print {
++  .js [data-reveal]:not(.spot) { filter: none; }
++}
+diff --git a/src/app/layout.tsx b/src/app/layout.tsx
+index f6ca8fb..bfcc515 100644
+--- a/src/app/layout.tsx
++++ b/src/app/layout.tsx
+@@ -1,5 +1,6 @@
+ import type { Metadata, Viewport } from "next";
+ import "./globals.css";
++import "./fx.css";
+ import { site } from "@/data/site";
+ import Header from "@/components/Header";
+ import Footer from "@/components/Footer";
+diff --git a/src/app/page.tsx b/src/app/page.tsx
+index b11591e..4887ea6 100644
+--- a/src/app/page.tsx
++++ b/src/app/page.tsx
+@@ -1,6 +1,7 @@
+ import Hero from "@/components/Hero";
+ import Marquee from "@/components/Marquee";
+ import Effects from "@/components/Effects";
++import Fx from "@/components/Fx";
+ import Developers from "@/components/Developers";
+ import Environments from "@/components/Environments";
+ import Specs from "@/components/Specs";
+@@ -34,6 +35,7 @@ export default function Home() {
+       <Status />
+       <Docs />
+       <Effects />
++      <Fx />
+     </>
+   );
+ }
+diff --git a/src/components/Fx.tsx b/src/components/Fx.tsx
+new file mode 100644
+index 0000000..56d5db9
+--- /dev/null
++++ b/src/components/Fx.tsx
+@@ -0,0 +1,101 @@
++"use client";
++
++import { useEffect } from "react";
++
++/** Particle network, scroll progress, 3D card tilt and magnetic buttons. */
++export default function Fx() {
++  useEffect(() => {
++    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
++    const cleanups: (() => void)[] = [];
++    const listen = (t: EventTarget, type: string, fn: (e: any) => void) => {
++      t.addEventListener(type, fn, { passive: true });
++      cleanups.push(() => t.removeEventListener(type, fn));
++    };
++
++    const bar = document.createElement("div");
++    bar.className = "fx-progress";
++    document.body.appendChild(bar);
++    cleanups.push(() => bar.remove());
++    const progress = () => {
++      const max = document.documentElement.scrollHeight - innerHeight;
++      bar.style.scale = `${max > 0 ? scrollY / max : 0} 1`;
++    };
++    listen(window, "scroll", progress);
++    progress();
++
++    const host = document.querySelector<HTMLElement>(".hero-bg");
++    const canvas = document.createElement("canvas");
++    const ctx = canvas.getContext("2d");
++    if (host && ctx) {
++      canvas.className = "fx-net";
++      host.appendChild(canvas);
++      let w = 0, h = 0, frame = 0, mx = -999, my = -999;
++      let dots: { x: number; y: number; vx: number; vy: number }[] = [];
++      const resize = () => {
++        const ratio = Math.min(devicePixelRatio, 2);
++        w = host.clientWidth;
++        h = host.clientHeight;
++        canvas.width = w * ratio;
++        canvas.height = h * ratio;
++        ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
++        dots = Array.from({ length: Math.min(90, Math.floor(w / 16)) }, () => ({
++          x: Math.random() * w, y: Math.random() * h,
++          vx: (Math.random() - 0.5) * 0.35, vy: (Math.random() - 0.5) * 0.35,
++        }));
++      };
++      const line = (ax: number, ay: number, bx: number, by: number, reach: number) => {
++        const d = Math.hypot(ax - bx, ay - by);
++        if (d > reach) return;
++        ctx.strokeStyle = `rgba(198,242,78,${0.22 * (1 - d / reach)})`;
++        ctx.beginPath();
++        ctx.moveTo(ax, ay);
++        ctx.lineTo(bx, by);
++        ctx.stroke();
++      };
++      const draw = () => {
++        ctx.clearRect(0, 0, w, h);
++        ctx.fillStyle = "rgba(198,242,78,0.6)";
++        dots.forEach((p, i) => {
++          p.x = (p.x + p.vx + w) % w;
++          p.y = (p.y + p.vy + h) % h;
++          ctx.fillRect(p.x, p.y, 2, 2);
++          for (let j = i + 1; j < dots.length; j++) line(p.x, p.y, dots[j].x, dots[j].y, 110);
++          line(p.x, p.y, mx, my, 170);
++        });
++        frame = requestAnimationFrame(draw);
++      };
++      resize();
++      listen(window, "resize", resize);
++      listen(window, "pointermove", (e: PointerEvent) => {
++        const box = canvas.getBoundingClientRect();
++        mx = e.clientX - box.left;
++        my = e.clientY - box.top;
++      });
++      // Draw only while the hero is on screen.
++      const seen = new IntersectionObserver(([entry]) => {
++        cancelAnimationFrame(frame);
++        if (entry.isIntersecting) draw();
++      });
++      seen.observe(host);
++      cleanups.push(() => { seen.disconnect(); cancelAnimationFrame(frame); canvas.remove(); });
++    }
++
++    if (window.matchMedia("(hover: hover)").matches) {
++      document.querySelectorAll<HTMLElement>(".spot, .btn").forEach((el) => {
++        const isButton = el.classList.contains("btn");
++        listen(el, "pointermove", (e: PointerEvent) => {
++          const box = el.getBoundingClientRect();
++          const x = (e.clientX - box.left) / box.width - 0.5;
++          const y = (e.clientY - box.top) / box.height - 0.5;
++          el.style.transform = isButton
++            ? `translate(${x * 8}px, ${y * 8}px)`
++            : `perspective(700px) rotateX(${-y * 6}deg) rotateY(${x * 6}deg)`;
++        });
++        listen(el, "pointerleave", () => { el.style.transform = ""; });
++      });
++    }
++    return () => cleanups.forEach((fn) => fn());
++  }, []);
++
++  return null;
++}
+-- 
+2.43.0
+

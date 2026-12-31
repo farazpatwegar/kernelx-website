@@ -1,6 +1,7 @@
 import Hero from "@/components/Hero";
 import Marquee from "@/components/Marquee";
 import Effects from "@/components/Effects";
+import Fx from "@/components/Fx";
 import Developers from "@/components/Developers";
 import Environments from "@/components/Environments";
 import Specs from "@/components/Specs";
@@ -34,6 +35,7 @@ export default function Home() {
       <Status />
       <Docs />
       <Effects />
+      <Fx />
     </>
   );
 }

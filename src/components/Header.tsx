@@ -5,11 +5,12 @@ import { useEffect, useState } from "react";
 import { site } from "@/data/site";
 
 const links = [
-  { href: "#developers", label: "For developers" },
-  { href: "#environments", label: "Environments" },
-  { href: "#build", label: "Build" },
-  { href: "#status", label: "Status" },
-  { href: "#docs", label: "Docs" },
+  { href: "/features/", label: "Features" },
+  { href: "/download/", label: "Download" },
+  { href: "/faq/", label: "FAQ" },
+  { href: "/#developers", label: "For developers" },
+  { href: "/#environments", label: "Environments" },
+  { href: "/#docs", label: "Docs" },
 ];
 
 export default function Header() {
@@ -21,9 +22,10 @@ export default function Header() {
     function onScroll() {
       const max = document.documentElement.scrollHeight - window.innerHeight;
       setProgress(max > 0 ? window.scrollY / max : 0);
-      let current = "";
+      let current = window.location.pathname;
       for (const l of links) {
-        const el = document.querySelector(l.href);
+        if (!l.href.startsWith("/#")) continue;
+        const el = document.querySelector(l.href.slice(1));
         if (el && el.getBoundingClientRect().top <= window.innerHeight * 0.35) current = l.href;
       }
       setActive(current);
@@ -46,7 +48,7 @@ export default function Header() {
     <>
     <header className="sticky top-0 z-40 border-b border-edge bg-page/80 backdrop-blur-md">
       <div className="mx-auto flex max-w-page items-center justify-between gap-4 px-6 py-3">
-        <a href="#top" className="group flex items-center gap-3 no-underline" aria-label="KernelX OS home">
+        <a href="/" className="group flex items-center gap-3 no-underline" aria-label="KernelX OS home">
           <Image
             src="/brand/kernelx-mark.svg"
             alt=""
@@ -100,7 +102,7 @@ export default function Header() {
       />
     </header>
       <a
-        href="#top"
+        href="/"
         aria-label="Back to top"
         className={`btn btn-line fixed right-5 bottom-5 z-40 !h-11 !w-11 !p-0 transition-opacity ${
           progress > 0.12 ? "opacity-100" : "invisible opacity-0"

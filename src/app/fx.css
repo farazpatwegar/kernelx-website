@@ -1,0 +1,57 @@
+/* Futuristic layer. Remove this file's import and <Fx /> to undo it. */
+.fx-progress {
+  position: fixed;
+  inset: 0 0 auto;
+  height: 3px;
+  z-index: 60;
+  transform-origin: left;
+  background: linear-gradient(90deg, #c6f24e, #4ea0f2);
+  box-shadow: 0 0 12px #c6f24e;
+}
+.fx-net { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+.shine {
+  background-image: linear-gradient(100deg, #c6f24e 20%, #4ea0f2 50%, #c6f24e 80%);
+}
+
+/* Light beam orbiting the screenshot */
+@property --beam { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
+.glow-card {
+  border: 1px solid transparent;
+  background:
+    linear-gradient(theme('colors.panel'), theme('colors.panel')) padding-box,
+    conic-gradient(from var(--beam), theme('colors.edge') 70%, #c6f24e 85%, #4ea0f2 92%, theme('colors.edge')) border-box;
+  animation: beam 5s linear infinite;
+}
+@keyframes beam { to { --beam: 360deg; } }
+
+.spot { transition: transform 0.2s ease-out, opacity 0.7s ease, translate 0.7s ease; }
+
+/* Sheen across buttons */
+.btn { position: relative; overflow: hidden; }
+.btn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  translate: -120% 0;
+  background: linear-gradient(110deg, transparent 35%, rgba(255,255,255,0.5) 50%, transparent 65%);
+  transition: translate 0.6s ease;
+}
+.btn:hover::after { translate: 120% 0; }
+.btn-volt:hover { box-shadow: 0 0 28px rgba(198, 242, 78, 0.55); }
+
+/* Focus-in blur on reveal, glowing section accent */
+.js [data-reveal]:not(.spot) {
+  filter: blur(8px);
+  transition: opacity 0.7s ease var(--d, 0ms), filter 0.7s ease var(--d, 0ms),
+    translate 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) var(--d, 0ms), scale 0.8s ease 0.2s;
+}
+.js [data-reveal][data-seen]:not(.spot) { filter: none; }
+.title-bar { box-shadow: 0 0 16px #c6f24e; }
+
+@media (prefers-reduced-motion: reduce) {
+  .js [data-reveal]:not(.spot) { filter: none; }
+}
+@media print {
+  .js [data-reveal]:not(.spot) { filter: none; }
+}
